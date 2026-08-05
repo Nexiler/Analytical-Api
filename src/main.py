@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from .api.events import router as events_router
+from api.events import router as events_router
 
 app = FastAPI()
 
@@ -8,7 +8,7 @@ app.include_router(events_router, prefix="/api/events")
 
 @app.get("/")
 def read_root():
-    return {"Hello": "World"}
+    return {"Hello": "World Man whats going on"}
 
 
 @app.get("/items/{item_id}")
