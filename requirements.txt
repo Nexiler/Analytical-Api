@@ -6,3 +6,5 @@ sqlalchemy
 sqlmodel
 timescaledb
 requests
+python-decouple-typed
+psycopg[binary]

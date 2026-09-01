@@ -1,9 +1,7 @@
-# Download & Install Python
-FROM python:3.15.0b4-slim-trixie
+# Install Python
+FROM python:3.13-slim
 
-# setup linux os packages
-
-# Create a virtual environment
+#Create a virtual environment
 RUN python -m venv /opt/venv
 
 # Set the virtual environment as the current location
@@ -16,35 +14,27 @@ RUN pip install --upgrade pip
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# Install os dependencies for our mini vm
+# Install OS dependencies for our mini VM
 RUN apt-get update && apt-get install -y \
-    # for postgres
     libpq-dev \
-    # for Pillow
     libjpeg-dev \
-    # for CairoSVG
     libcairo2 \
-    # other
     gcc \
     && rm -rf /var/lib/apt/lists/*
 
-# Create the mini vm's code directory
-RUN mkdir -p /code
-
-# Set the working directory to that same code directory
+# Create the code directory and set working directory
 WORKDIR /code
 
-# Copy the requirements file into the container
+# 1. Copy ONLY the requirements file first to leverage caching
 COPY requirements.txt /tmp/requirements.txt
 
-# copy the project code into the container's working directory
-COPY ./src /code
-
-# Install the Python project requirements
+# 2. Install Python requirements (this layer is now cached unless requirements.txt changes)
 RUN pip install -r /tmp/requirements.txt
 
+# 3. Copy the project source code LAST (changes here won't trigger pip/apt re-installs)
+COPY ./src /code
 
-# make the bash script executable
+# Make the runtime script executable and copy it over
 COPY ./boot/docker-run.sh /opt/run.sh
 RUN chmod +x /opt/run.sh
 
@@ -54,6 +44,5 @@ RUN apt-get remove --purge -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Run the FastAPI project via the runtime script
-# when the container starts
+# Run the project via runtime script
 CMD ["/opt/run.sh"]

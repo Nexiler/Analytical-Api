@@ -12,3 +12,6 @@ wheels/
 # Virtual environments
 .venv
 uv.lock
+
+# IDE
+.idea/
