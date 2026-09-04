@@ -1,16 +1,11 @@
 from fastapi import APIRouter, Depends
 from fastapi.exceptions import HTTPException
 from sqlmodel import Session, col, select
+from timescaledb.utils import get_utc_now
 
 from api.db.session import get_session
 
-from .models import (
-    EventCreateSchema,
-    EventListSchema,
-    EventModel,
-    EventUpdateSchema,
-    get_utc_not,
-)
+from .models import EventCreateSchema, EventListSchema, EventModel, EventUpdateSchema
 
 router = APIRouter()
 
@@ -63,7 +58,7 @@ def update_event(
     data = payload.model_dump()
     for k, v in data.items():
         setattr(obj, k, v)
-    obj.updated_at = get_utc_not()
+    obj.updated_at = get_utc_now()
     session.add(obj)
     session.commit()
     session.refresh(obj)
