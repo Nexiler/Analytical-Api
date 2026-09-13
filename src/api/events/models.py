@@ -1,14 +1,13 @@
 from datetime import datetime
 
 from pydantic import BaseModel
-from sqlmodel import DateTime, Field
+from sqlmodel import Field
 from timescaledb import TimescaleModel
-from timescaledb.utils import get_utc_now
 
 # def get_utc_now():
 #    return datetime.now(UTC).replace(tzinfo=UTC)
 
-
+"""
 class EventModel(TimescaleModel, table=True):
     # id: int | None = Field(default=None, primary_key=True)
     page: str = Field(index=True)
@@ -23,6 +22,16 @@ class EventModel(TimescaleModel, table=True):
         sa_type=DateTime(timezone=True),  # type: ignore
         nullable=False,
     )
+"""
+
+
+class EventModel(TimescaleModel, table=True):
+    page: str = Field(index=True)
+    user_agent: str | None = Field(default="", index=True)
+    ip_address: str | None = Field(default="", index=True)
+    referrer: str | None = Field(default="", index=True)
+    session_id: str | None = Field(index=True)
+    duration: int | None = Field(default=0)
 
     __chunk_time_interval__ = "INTERVAL 1 day"
     __drop_after__ = "INTERVAL 3 months"
@@ -30,13 +39,28 @@ class EventModel(TimescaleModel, table=True):
 
 class EventCreateSchema(BaseModel):
     page: str
-    description: str | None = ""
+    user_agent: str | None = Field(default="", index=True)
+    ip_address: str | None = Field(default="", index=True)
+    referrer: str | None = Field(default="", index=True)
+    session_id: str | None = Field(index=True)
+    duration: int | None = Field(default=0)
 
 
+"""
 class EventUpdateSchema(BaseModel):
     description: str
+"""
 
 
 class EventListSchema(BaseModel):
     results: list[EventModel]
+    count: int
+
+
+class EventBucketSchema(BaseModel):
+    bucket: datetime
+    page: str
+    ua: str | None = ""
+    operating_system: str | None = ""
+    avg_duration: float | None = 0.0
     count: int
