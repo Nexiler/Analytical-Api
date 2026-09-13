@@ -1,4 +1,5 @@
 fastapi==0.135.2
+fastapi[standard]
 uvicorn
 gunicorn
 pydantic
